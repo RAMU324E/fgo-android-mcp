@@ -1,0 +1,152 @@
+{
+  "appBuild": 991,
+  "minBuild": 933,
+  "team": {
+    "name": "archer full bond",
+    "onFieldSvts": [
+      {
+        "svtId": 200200,
+        "supportType": "none",
+        "grandSvt": true,
+        "lv": 100,
+        "skillLvs": [
+          10,
+          10,
+          10
+        ]
+      },
+      {
+        "svtId": 200200,
+        "supportType": "friend",
+        "grandSvt": true,
+        "lv": 100,
+        "tdLv": 2,
+        "skillLvs": [
+          10,
+          10,
+          10
+        ],
+        "classBoardData": {
+          "grandBondEquipSkillChange": true
+        }
+      },
+      {
+        "svtId": 202200,
+        "supportType": "none"
+      }
+    ],
+    "backupSvts": [
+      {
+        "svtId": 202000,
+        "supportType": "none",
+        "ceId": 9401970,
+        "ceLimitBreak": true,
+        "equip1": {
+          "id": 9401970,
+          "limitBreak": true
+        }
+      },
+      {
+        "svtId": 202700,
+        "supportType": "none",
+        "ceId": 9403990,
+        "ceLimitBreak": true,
+        "equip1": {
+          "id": 9403990,
+          "limitBreak": true
+        }
+      },
+      {
+        "svtId": 203400,
+        "supportType": "none",
+        "ceId": 9403520,
+        "ceLimitBreak": true,
+        "equip1": {
+          "id": 9403520,
+          "limitBreak": true
+        }
+      }
+    ],
+    "mysticCode": {
+      "mysticCodeId": 110,
+      "level": 10
+    }
+  },
+  "delegate": {},
+  "maaAdvancedStrategy": {
+    "preset": "brave",
+    "fillPriority": "servant",
+    "preferredAttacker": 2,
+    "autoServantSkills": true,
+    "maxTurns": 8
+  },
+  "actions": [
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {},
+      "svt": 0
+    },
+    {
+      "type": "skill",
+      "skill": 2,
+      "options": {},
+      "svt": 0
+    },
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {},
+      "svt": 1
+    },
+    {
+      "type": "skill",
+      "skill": 2,
+      "options": {},
+      "svt": 1
+    },
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {
+        "playerTarget": 1
+      },
+      "svt": 2
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {
+        "playerTarget": 1
+      },
+      "svt": 2
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {
+        "playerTarget": 1
+      }
+    },
+    {
+      "type": "attack",
+      "attacks": [
+        {
+          "svt": 0,
+          "isTD": true,
+          "card": -1,
+          "cardType": 1,
+          "critical": false
+        },
+        {
+          "svt": 1,
+          "isTD": true,
+          "card": -1,
+          "cardType": 1,
+          "critical": false
+        }
+      ],
+      "options": {}
+    }
+  ]
+}

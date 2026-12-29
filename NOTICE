@@ -1,0 +1,10 @@
+FGO Android MCP is an independent project. It is not an official FGO or MaaFGO client.
+The public numerical reference is derived from Atlas Academy CN exports:
+https://api.atlasacademy.io/export/CN/ (see account_atlas_build.py and docs/account.md).
+Chaldea team search uses the public API: https://api.chaldea.center/
+External runtime components are obtained separately from their respective projects:
+https://github.com/xlxyvergil/MaaFgo
+https://github.com/MaaXYZ/MaaFramework
+https://github.com/Genymobile/scrcpy
+https://github.com/modelcontextprotocol/python-sdk
+All third-party names and materials remain subject to their respective rights and terms.

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星轨 · FGO 运行台</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#15243a;--secondary:#59687a;--line:#e0e6ed;--blue:#165bcc;--accent:#0c7760;--warn:#af460e;--paper:#fff;--fog:#f3f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fog);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft Yahei UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+button:hover,button:focus-visible{background:#e8f1ff;color:#1250ae}a{color:inherit;text-decoration:none}a:hover{color:var(--blue)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #2e81e8;outline-offset:3px}
+nav{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:min(1190px,94%);margin:auto}
+.bar,.head,.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{min-height:68px;padding:10px 0}
+.brand,.links,.state{display:flex;gap:12px;align-items:center}
+.brand{font-size:17px;letter-spacing:.02em;font-weight:700}.brand small{font-weight:500;color:var(--secondary);border-left:1px solid var(--line);padding-left:12px;font-size:14px}
+.links{gap:25px;color:var(--secondary);font-weight:500}
+.state{font-size:13px;color:var(--secondary)}
+main{padding:26px 0 60px}
+section{scroll-margin-top:15px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 68% 155% at 83% 37%,#174d80 0%,#0c2b53 55%,#0c1e38 100%);color:white;padding:30px 34px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:22px}
+.orbit{position:absolute;z-index:-1;right:-50px;top:-143px;width:720px;opacity:.65;pointer-events:none}
+.kicker{font:600 11px/1.3 Consolas,monospace;letter-spacing:.14em;color:#9cc8fb}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.4;font-weight:650}
+.hero p{color:#bdd4ef}
+.hero .summary{width:min(56%,560px)}
+.summary>div{margin:12px 0 6px}
+.chip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;color:var(--secondary);background:#eff3f8;border-radius:6px;line-height:1.65;padding:2px 8px;white-space:nowrap}
+.good{color:var(--accent);background:#ddf6ed}
+.hot{color:var(--warn);background:#fff0e1}
+.hero .chip{align-self:center}
+#reason{color:#ffdc9d;overflow-wrap:anywhere}
+#stage{overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:1fr 1fr;width:min(38%,350px);gap:18px}
+.metric{display:flex;flex-direction:column;gap:7px;color:#bdd4ef;font-size:13px}
+.metric strong{font-size:30px;font-weight:600;color:white;line-height:1.2}
+.meter{height:5px;border-radius:10px;overflow:hidden;background:#ffffff26;margin-top:16px}
+.meter span{display:block;background:#61e6c0;height:100%;width:0;transition:width .5s}
+.tiles{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:19px;margin-top:19px}
+.card{background:var(--paper);border:1px solid var(--line);box-shadow:0 3px 8px #244f7b04;border-radius:15px;min-width:0}
+.card+.card{margin-top:19px}
+.head{padding:19px 22px 16px}
+h2{font-size:17px;font-weight:650}
+.muted,small,.hint{color:var(--secondary);font-size:12px}
+.runrow{font-size:13px;display:grid;grid-template-columns:1.45fr .65fr .75fr 1fr;align-items:center;gap:8px;border:0;border-top:1px solid #edf0f5;padding:12px 21px;border-radius:0;text-align:left;width:100%}
+.runrow>:last-child{text-align:right}.runrow .chip{justify-self:start}
+.columns{font-size:12px;color:var(--secondary);background:#f9fbfd;padding-block:8px}
+.runrow:not(.columns):hover,.picked{background:#eef5ff;color:#184c9a}
+.badge{display:block;font-size:11px;color:#6c7b90;font-family:Consolas,monospace;letter-spacing:.02em}
+h3{font-size:13px;font-weight:600}
+.runlist{max-height:361px;overflow:auto}
+.logbox{padding:15px 20px;background:#f6f9fc;border-radius:0 0 15px 15px;border-top:1px solid var(--line)}
+.logs{display:grid;gap:5px;max-height:198px;overflow:auto;padding-top:10px;align-content:start;color:#40536c}
+.log{display:grid;grid-template-columns:78px 1fr;gap:5px;font:13px/1.6 Consolas,monospace}
+.log time{color:#647991}
+.log span{overflow-wrap:anywhere}
+.hint{padding:5px 22px 16px}
+.panel{padding:0 22px 18px}
+.task{border-top:1px solid var(--line);padding:13px 0}
+.task h3{overflow-wrap:anywhere}
+.task .muted{margin-top:3px}
+.empty{color:#657993;background:#f5f8fb;border:1px dashed #dae3ef;border-radius:10px;padding:20px 16px;font-size:13px}
+.note{margin-top:10px;color:var(--secondary);font-size:12px}
+.inventory{margin-top:19px}
+.inventory .head{border-bottom:1px solid var(--line)}
+#search{min-width:160px;background:#f7f9fc;border:1px solid var(--line);padding:5px 9px;border-radius:7px}
+#rows{max-height:438px;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 21px 18px;column-gap:33px}
+.material{display:grid;grid-template-columns:1fr 65px 55px;align-items:center;gap:6px;padding:12px 2px;border-bottom:1px solid #edf0f5;font-size:13px}
+.material span:first-child{overflow-wrap:anywhere}
+.material strong,.change{text-align:right}
+.up{color:var(--accent)}.down{color:#b65231}
+#alerts{background:#fff7e8;border:1px solid #f6e0b7;border-radius:10px;padding:10px 14px;margin-bottom:14px;color:#8e4d15}
+#alerts:empty,#reason:empty{display:none}
+#refresh{font-size:12px}
+footer{color:var(--secondary);font-size:12px;padding:19px 2px}
+@media(max-width:870px){.links{display:none}.tiles{grid-template-columns:1fr}#rows{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:25px}.hero .summary{width:55%}.metrics{width:42%}}
+@media(max-width:590px){.bar{gap:9px}.hero{flex-direction:column;align-items:start;padding:22px;gap:17px}.hero .summary,.metrics{width:100%}.metrics{border-top:1px solid #ffffff23;padding-top:14px}.metric{gap:2px}.metric strong{font-size:24px}.head{padding:16px}.panel{padding:0 16px 16px}.runrow{padding-inline:14px;font-size:12px;gap:4px;grid-template-columns:1.4fr .7fr .85fr .8fr}.runrow .chip{padding-inline:5px}.state{width:100%;justify-content:space-between}main{padding-top:14px}#rows{grid-template-columns:1fr;padding:0 14px 12px}#search{width:100%}.orbit{right:-160px}.wrap{width:94%}}
+</style></head>
+<body>
+<nav><div class="wrap bar">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#133462"/><path d="M16 3 20 13 29 16 20 19 16 29 12 19 3 16 12 13Z" fill="#71ddc3"/><path d="M16 8 18 14 24 16 18 18 16 24 14 18 8 16 14 14Z" fill="white"/></svg>星轨 <small>FGO 运行台</small></div>
+<div class="links"><a href="#runs">运行记录</a><a href="#agenda">任务日历</a><a href="#inventory">素材仓库</a></div>
+<div class="state"><span id="time">读取本地记录…</span><button id="refresh">暂停刷新</button></div></div></nav>
+<main class="wrap">
+<div id="alerts" role="status"></div>
+<section class="hero">
+<svg class="orbit" viewBox="0 0 720 540" aria-hidden="true">
+<defs><pattern id="stars" width="57" height="49" patternUnits="userSpaceOnUse"><circle cx="13" cy="9" r="1" fill="#9dd6ff" opacity=".28"/><circle cx="34" cy="32" r=".7" fill="#fff" opacity=".46"/></pattern></defs>
+<rect width="720" height="540" fill="url(#stars)"/>
+<g stroke="#9bd0ff" stroke-width=".85" fill="none" opacity=".45" transform="translate(454 249) rotate(-20)">
+<circle r="199"/><circle r="191" stroke-dasharray="2 8" stroke-width="3"/><circle r="152"/><ellipse rx="315" ry="88"/><ellipse rx="315" ry="88" transform="rotate(72)"/>
+<path d="M-280 -39 -152 -93 -105 -152 47 -102 160 -156 257 -18 168 91 25 201 -135 144 -280 -39" opacity=".65"/>
+<g fill="#8decd9"><circle cx="-280" cy="-39" r="3"/><circle cx="-152" cy="-93" r="5"/><circle cx="-105" cy="-152" r="4"/><circle cx="47" cy="-102" r="3"/><circle cx="160" cy="-156" r="3"/><circle cx="168" cy="91" r="4"/><circle cx="-135" cy="144" r="3"/></g></g></svg>
+<div class="summary">
+<span class="kicker" id="context">OPERATIONS / LOCAL</span>
+<div class="between"><h1 id="mode">读取中</h1><span id="status" class="chip">待机</span></div>
+<p id="stage"></p><p id="reason"></p><div class="meter" id="meter"><span id="bar"></span></div>
+</div>
+<div class="metrics"><div class="metric"><span id="countTitle">当前批次</span><strong id="count">—</strong><span id="unit"></span></div><div class="metric"><span>有记录的胜场</span><strong id="wins">—</strong><span id="jobs"></span></div></div>
+</section>
+<div class="tiles"><section id="runs" class="card">
+<div class="head"><h2>运行记录</h2><span class="muted">选择批次查看日志</span></div>
+<div class="runrow columns"><span>任务 / 编号</span><span>状态</span><span>进度</span><span>最近更新</span></div>
+<div id="runrows" class="runlist"></div>
+<div class="logbox"><div class="between"><h3 id="logtitle">最近事件</h3><button id="follow">跟随最新</button></div><div id="logs" class="logs"></div></div>
+</section>
+<div><section id="agenda" class="card"><div class="head"><h2>任务日历</h2><span class="muted">国服 · 04:00 重置</span></div><div class="panel" id="tasks"></div></section>
+<section class="card"><div class="head"><h2>掉落统计</h2><span class="muted" id="dropCount"></span></div><div class="panel" id="drops"></div></section></div>
+</div>
+<section id="inventory" class="card inventory">
+<div class="head"><div><h2>素材仓库 <small id="itemCount"></small></h2><p class="muted" id="source"></p></div><input type="search" id="search" placeholder="搜索道具名称" aria-label="搜索道具名称"></div>
+<div id="rows"></div><p class="hint" id="review"></p>
+</section>
+<footer>只读 · 数据来自本地任务和仓库快照，刷新不会连接手机。时间为北京时间。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names={climb:'术阶首通',repeat7:'术阶 Ⅶ 连战',turn:'战斗接续',materials:'道具仓库扫描',maintenance:'养成维护',inventory:'从者与礼装扫描',pods:'兑换风暴罐',skills:'技能强化',append:'追加技能',resources:'资源管理',level:'从者升级',sell_exp:'狗粮变还',caster_board:'术阶星图',battle:'作业战斗',formation:'自动编队'};
+const phases={running:'运行中',starting:'启动中',complete:'已完成',interrupted:'已中断',blocked:'待处理',stopped:'已停止',stopping:'停止中',failed:'失败',idle:'待机',pending:'待办',overdue:'已过期',tight:'时间紧张',soon:'即将到期',done:'已完成'};
+const scenes={battle:'战斗',connecting:'连接中',support:'助战选择',party:'编队确认',repeat:'连续出击',list:'关卡列表',materials:'道具识别',unknown:'画面识别中',bond:'羁绊结算',exp:'经验结算',drop:'掉落确认',victory:'已确认胜利','double NP':'双宝具'};
+let data=null,selected='',paused=false,fetching=false;
+const formation=j=>j.mode==='battle'&&j.source==='formation';
+const title=j=>formation(j)?names.formation:names[j.action]||names[j.mode]||j.mode||'暂无运行记录';
+const node=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n};
+const chip=s=>node('span',phases[s]||s||'—','chip '+(['complete','running','done'].includes(s)?'good':['blocked','failed','overdue','tight','soon','interrupted'].includes(s)?'hot':''));
+const empty=(root,text)=>root.replaceChildren(node('p',text,'empty'));
+const progress=j=>j.action==='materials'?(j.pages||0)+' 页':!j.run_id||formation(j)||j.mode==='maintenance'||j.mode==='resources'?'—':(j.wins??'—')+' / '+(j.count??'—');
+function renderDrops(x){
+ const drops=$('drops');drops.replaceChildren();$('dropCount').textContent=(selected?'所选批次 · ':'近期 ')+x.recent_drops.observed_runs+' 场有记录';
+ for(const [k,v] of x.recent_drops.items){const row=node('div','','between');row.append(node('span',k),node('strong','× '+v));drops.append(row)}
+ if(!drops.childNodes.length)empty(drops,'还没有逐场道具明细，当前只统计已确认的胜场。')
+}
+function renderLogs(x){
+ renderDrops(x);
+ $('logtitle').textContent='最近事件 · '+(x.job.run_id||'无记录').slice(0,8);
+ const box=$('logs');box.replaceChildren();
+ if(x.job.reason)box.append(node('div',x.job.reason,'muted'));
+ for(const e of [...x.events].reverse()){
+  const r=node('div','','log');r.append(node('time',(e.stamp||'').slice(-8)),node('span',scenes[e.scene]||e.scene));box.append(r)
+ }
+ if(!box.childNodes.length)empty(box,'当前没有可显示的事件。');
+}
+let request=0;
+async function choose(id){
+ if(!data)return;
+ const seq=++request;
+ if(selected!==id){
+  selected=id;drawRows();$('logtitle').textContent='最近事件 · '+id.slice(0,8);
+  $('logs').textContent='读取中…';$('drops').textContent='读取中…';$('dropCount').textContent='';
+ }
+ if(!id){renderLogs(data);return}
+ try{const r=await fetch('/run?id='+encodeURIComponent(id));if(!r.ok)throw Error();const result=await r.json();if(seq===request)renderLogs(result)}
+ catch{if(seq===request){empty($('logs'),'无法读取此批次，请刷新。');empty($('drops'),'无法读取此批次。');$('dropCount').textContent=''}}
+}
+function drawRows(){
+ const box=$('runrows');box.replaceChildren();
+ for(const j of data.runs){
+   const id=j.run_id;const btn=node('button','','runrow'+((selected||data.job.run_id)===id?' picked':''));
+   const label=node('span',title(j));label.append(node('small',id.slice(0,8),'badge'));
+   btn.append(label,chip(j.status),node('span',progress(j)),node('span',(j.stamp||'—').replace(' ','\n'),'muted'));
+   btn.onclick=()=>choose(id);box.append(btn)
+ }
+ if(!box.childNodes.length)empty(box,'本地尚无任务。')
+}
+function inventory(){
+ if(!data)return;
+ const inv=data.inventory,root=$('rows'),q=$('search').value.trim().toLowerCase();
+ const found=inv.items.filter(r=>r[0].toLowerCase().includes(q));
+ $('itemCount').textContent=found.length+' / '+inv.items.length+' 条';
+ $('source').textContent=(inv.as_of||'尚未扫描')+(inv.previous?' · 净变化对比 '+inv.previous:' · 暂无可比记录');
+ root.replaceChildren();
+ for(const [k,v,d] of found){
+  const line=node('div','','material');line.append(node('span',k),node('strong',v.toLocaleString()),node('span',d===null?'—':d>0?'+'+d:String(d),'change '+(d>0?'up':d<0?'down':'muted')));root.append(line)
+ }
+ if(!found.length)empty(root,q?'未找到匹配的道具。':'等待扫描完成。');
+ $('review').textContent='本地 OCR 记录，净变化包含使用和兑换，不代表掉落。'+(inv.review.length?' 需核对：'+inv.review.join('、'):'')
+}
+function render(){
+ const j=data.job,c=data.calendar,active=['running','starting','stopping'].includes(j.status);
+ $('context').textContent=active?'LIVE / 当前任务':'LATEST / 最近任务';
+ $('mode').textContent=title(j);const tag=chip(j.status||'idle');tag.id='status';$('status').replaceWith(tag);
+ $('stage').textContent=(scenes[j.scene]||j.scene||'等待任务')+(j.stamp?' · '+j.stamp:'');
+ $('reason').textContent=j.reason||'';$('wins').textContent=data.observed_wins;$('jobs').textContent='共 '+data.total+' 个本地批次';
+ $('countTitle').textContent=j.action==='materials'?'扫描进度':j.mode==='resources'?'计划数量':'本批进度';
+ $('count').textContent=j.mode==='resources'?j.quantity:progress(j);
+ $('unit').textContent=!j.run_id?'':formation(j)?'仅编队':j.action==='materials'?(j.items||0)+' 条记录':j.mode==='resources'?'资源操作':j.mode==='maintenance'?'维护流程':'胜场 / 计划';
+ $('meter').hidden=formation(j)||['maintenance','resources'].includes(j.mode)||!j.count;$('bar').style.width=Math.min(100,100*(j.wins||0)/(j.count||1))+'%';
+ $('time').textContent=data.server_time.slice(11,19)+' · 本地已同步';
+ const alerts=[];if(j.stale)alerts.push('任务超过 150 秒未更新，请检查日志');if(c.alerts)alerts.push(c.alerts+' 项日程需留意');$('alerts').textContent=alerts.join(' · ');
+ drawRows();choose(selected);
+ const tasks=$('tasks');tasks.replaceChildren();
+ for(const t of c.tasks){
+  const line=node('div','','task'),header=node('div','','between');header.append(node('h3',t.title),chip(t.state));
+  line.append(header,node('p',(t.daily?'每日 '+t.due:t.due_at.slice(5,16).replace('T',' '))+' · '+t.done+'/'+t.runs+' 已完成 · 还需 '+t.left*t.ap+' AP / '+t.left*t.pods+' 罐','muted'));tasks.append(line);
+ }
+ if(!c.total)empty(tasks,'暂无日程。可用 calendar_set 添加限时目标或每日待办。');
+ else tasks.append(node('p','待办合计 '+c.pending_ap+' AP · '+c.pending_pods+' 罐'+(c.total>10?' · 仅显示前 10 项':''),'note'));
+ inventory();
+}
+async function refresh(){
+ if(paused||fetching||document.hidden)return;fetching=true;
+ try{const r=await fetch('/api');if(!r.ok)throw Error();data=await r.json();render()}
+ catch{$('time').textContent='刷新失败 · 保留上次数据'}finally{fetching=false}
+}
+$('refresh').onclick=()=>{paused=!paused;$('refresh').textContent=paused?'继续刷新':'暂停刷新';if(!paused)refresh()};
+$('follow').onclick=()=>choose('');
+$('search').oninput=inventory;
+document.addEventListener('visibilitychange',refresh);refresh();setInterval(refresh,5000);
+</script>
+</body></html>

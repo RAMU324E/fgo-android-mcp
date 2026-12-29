@@ -1,0 +1,131 @@
+{
+  "appBuild": 991,
+  "minBuild": 933,
+  "team": {
+    "name": "1228_术_双梣_冠位术呆_极地_双宝具",
+    "onFieldSvts": [
+      {
+        "svtId": 505300,
+        "skillLvs": [
+          10,
+          10,
+          10
+        ],
+        "supportType": "none",
+        "lv": 100,
+        "tdLv": 1
+      },
+      {
+        "svtId": 505300,
+        "skillLvs": [
+          10,
+          10,
+          10
+        ],
+        "supportType": "friend",
+        "lv": 120,
+        "grandSvt": true,
+        "tdLv": 5,
+        "classBoardData": {
+          "grandBondEquipSkillChange": true
+        }
+      },
+      {
+        "svtId": 504500,
+        "skillLvs": [
+          10,
+          10,
+          10
+        ],
+        "supportType": "none",
+        "lv": 100,
+        "grandSvt": true,
+        "tdLv": 1
+      }
+    ],
+    "backupSvts": [
+      null,
+      null,
+      null
+    ],
+    "mysticCode": {
+      "mysticCodeId": 110,
+      "level": 10
+    }
+  },
+  "delegate": {},
+  "maaAdvancedStrategy": {
+    "preset": "brave",
+    "fillPriority": "servant",
+    "preferredAttacker": 1,
+    "autoServantSkills": true,
+    "maxTurns": 8
+  },
+  "actions": [
+    {
+      "type": "skill",
+      "svt": 2,
+      "skill": 0,
+      "options": {}
+    },
+    {
+      "type": "skill",
+      "svt": 0,
+      "skill": 0,
+      "options": {
+        "playerTarget": 0
+      }
+    },
+    {
+      "type": "skill",
+      "svt": 0,
+      "skill": 1,
+      "options": {
+        "playerTarget": 0
+      }
+    },
+    {
+      "type": "skill",
+      "svt": 1,
+      "skill": 0,
+      "options": {
+        "playerTarget": 1
+      }
+    },
+    {
+      "type": "skill",
+      "svt": 1,
+      "skill": 1,
+      "options": {
+        "playerTarget": 1
+      }
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {
+        "playerTarget": 1
+      }
+    },
+    {
+      "type": "attack",
+      "attacks": [
+        {
+          "svt": 0,
+          "isTD": true,
+          "card": -1,
+          "cardType": 1,
+          "critical": false
+        },
+        {
+          "svt": 1,
+          "isTD": true,
+          "card": -1,
+          "cardType": 1,
+          "critical": false
+        }
+      ],
+      "options": {}
+    }
+  ]
+}

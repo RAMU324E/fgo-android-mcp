@@ -1,0 +1,144 @@
+{
+  "appBuild": 991,
+  "minBuild": 933,
+  "team": {
+    "name": "弓解放・弓闪万华镜＋普通弓闪＋圣诞阿蒂拉",
+    "onFieldSvts": [
+      {
+        "svtId": 200200,
+        "supportType": "none",
+        "lv": 90,
+        "skillLvs": [
+          10,
+          10,
+          10
+        ],
+        "equip1": {
+          "id": 9400340,
+          "limitBreak": false
+        },
+        "ceId": 9400340,
+        "ceLimitBreak": false
+      },
+      {
+        "svtId": 200200,
+        "supportType": "friend",
+        "lv": 90,
+        "tdLv": 1,
+        "skillLvs": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "svtId": 202200,
+        "supportType": "none"
+      }
+    ],
+    "backupSvts": [
+      null,
+      null,
+      null
+    ],
+    "mysticCode": {
+      "mysticCodeId": 110,
+      "level": 10
+    }
+  },
+  "delegate": {},
+  "maaAdvancedStrategy": {
+    "preset": "brave",
+    "fillPriority": "servant",
+    "preferredAttacker": 2,
+    "autoServantSkills": true,
+    "maxTurns": 8
+  },
+  "actions": [
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {},
+      "svt": 0
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {},
+      "svt": 0
+    },
+    {
+      "type": "skill",
+      "skill": 2,
+      "options": {},
+      "svt": 0
+    },
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {},
+      "svt": 1
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {
+        "playerTarget": 0
+      }
+    },
+    {
+      "type": "attack",
+      "attacks": [
+        {
+          "svt": 0,
+          "isTD": true,
+          "card": -1,
+          "cardType": 1,
+          "critical": false
+        }
+      ],
+      "options": {}
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {},
+      "svt": 1
+    },
+    {
+      "type": "skill",
+      "skill": 2,
+      "options": {},
+      "svt": 1
+    },
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {
+        "playerTarget": 1
+      },
+      "svt": 2
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {
+        "playerTarget": 1
+      },
+      "svt": 2
+    },
+    {
+      "type": "attack",
+      "attacks": [
+        {
+          "svt": 1,
+          "isTD": true,
+          "card": -1,
+          "cardType": 1,
+          "critical": false
+        }
+      ],
+      "options": {}
+    }
+  ]
+}

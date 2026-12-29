@@ -1,0 +1,121 @@
+{
+  "appBuild": 991,
+  "minBuild": 933,
+  "team": {
+    "name": "枪解放・黑杯妖兰一二再临＋普通恩奇都＋伊丽莎白",
+    "onFieldSvts": [
+      {
+        "svtId": 304800,
+        "supportType": "none",
+        "lv": 90,
+        "skillLvs": [
+          10,
+          10,
+          10
+        ],
+        "equip1": {
+          "id": 9400480,
+          "limitBreak": true
+        },
+        "ceId": 9400480,
+        "ceLimitBreak": true
+      },
+      {
+        "svtId": 300800,
+        "supportType": "friend",
+        "lv": 90,
+        "tdLv": 1,
+        "skillLvs": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "svtId": 300500,
+        "supportType": "none"
+      }
+    ],
+    "backupSvts": [
+      null,
+      null,
+      null
+    ],
+    "mysticCode": {
+      "mysticCodeId": 110,
+      "level": 10
+    }
+  },
+  "delegate": {},
+  "maaAdvancedStrategy": {
+    "preset": "brave",
+    "fillPriority": "servant",
+    "preferredAttacker": 2,
+    "autoServantSkills": true,
+    "maxTurns": 8
+  },
+  "actions": [
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {},
+      "svt": 2
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {},
+      "svt": 2
+    },
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {},
+      "svt": 0
+    },
+    {
+      "type": "skill",
+      "skill": 2,
+      "options": {},
+      "svt": 0
+    },
+    {
+      "type": "skill",
+      "skill": 0,
+      "options": {},
+      "svt": 1
+    },
+    {
+      "type": "skill",
+      "skill": 2,
+      "options": {},
+      "svt": 1
+    },
+    {
+      "type": "skill",
+      "skill": 1,
+      "options": {
+        "playerTarget": 1
+      }
+    },
+    {
+      "type": "attack",
+      "attacks": [
+        {
+          "svt": 0,
+          "isTD": true,
+          "card": -1,
+          "cardType": 1,
+          "critical": false
+        },
+        {
+          "isTD": true,
+          "anyServant": true
+        }
+      ],
+      "options": {
+        "enemyTarget": 1
+      }
+    }
+  ]
+}

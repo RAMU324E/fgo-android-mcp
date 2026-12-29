@@ -1,0 +1,5 @@
+mcp>=1.30,<2
+av>=16,<19
+onnxruntime>=1.19
+opencv-python>=4.9
+numpy>=1.26

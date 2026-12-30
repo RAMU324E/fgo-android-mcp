@@ -155,6 +155,175 @@ class ConfirmedResults(unittest.TestCase):
         device.video.ctrl.sendall.assert_called_once()
 
 
+class OneTimeGate(unittest.TestCase):
+    winter = "魔术礼装关卡·冬日便装"
+    spring = "魔术礼装关卡·新春装束"
+
+    def setUp(self):
+        self.enterContext(patch.object(runtime, "_defeat_reference"))
+        self.enterContext(patch.object(runtime, "guard_start"))
+        self.enterContext(patch.object(runtime, "validate_document"))
+        self.enterContext(patch.object(runtime.tc_run, "guard"))
+        self.sleep = self.enterContext(patch.object(runtime.time, "sleep"))
+        self.video = self.enterContext(patch.object(runtime.tc_run, "video", seq=0))
+        self.cap = self.enterContext(patch.object(runtime.tc_run, "cap"))
+        self.setup = self.enterContext(patch.object(native, "setup"))
+        self.tasker = Mock()
+        self.tasker.post_task.return_value = SimpleNamespace(done=True, succeeded=False)
+        self.failed = SimpleNamespace(
+            name="结算-活动报酬返回地图", task_id=3, action_id=5
+        )
+        self.outer = SimpleNamespace(name="原生自动战斗_多次入口", task_id=2)
+        self.tasker.get_action_detail.return_value = SimpleNamespace(
+            name=self.failed.name,
+            success=False,
+            action="ClickKey",
+            raw_detail={"keycode": [111]},
+        )
+        self.job = dict(count=1, source="direct", wins=0)
+        self.log = []
+
+    def battle(self, *, win=True, settlement=3, failures=None, halted=False):
+        def setup(*, battle, events):
+            events.started()
+            if win:
+                events.finished(SimpleNamespace(ok=True, reason="victory", turns=3))
+            events.settlement_task = settlement
+            events.failed_actions = (
+                [self.failed, self.outer] if failures is None else failures
+            )
+            if halted:
+                events.stop("blocked")
+            return self.tasker, Mock(), None
+
+        self.setup.side_effect = setup
+        runtime.run(self.job, lambda scene, *_: self.log.append(scene), "entry", {}, {})
+
+    def test_only_specific_failure_after_one_verified_win(self):
+        self.enterContext(
+            patch.object(runtime, "_gate_rows", return_value=(self.winter,))
+        )
+        check = self.enterContext(patch.object(runtime, "_gate_return"))
+        for options in (
+            {"win": False},
+            {"settlement": None},
+            {"settlement": 4},
+            {"halted": True},
+            {"failures": [self.outer]},
+            {"failures": [self.failed, self.outer, self.outer]},
+        ):
+            with self.subTest(options=options), runtime.one_time_gate(self.winter):
+                self.job["wins"] = 0
+                with self.assertRaises(RuntimeError):
+                    self.battle(**options)
+        self.job["wins"] = 0
+        with self.assertRaises(RuntimeError):
+            self.battle()  # ordinary direct
+        self.job["wins"] = 0
+        self.tasker.get_action_detail.return_value.raw_detail = {"keycode": [4]}
+        with runtime.one_time_gate(self.winter), self.assertRaises(RuntimeError):
+            self.battle()
+        check.assert_not_called()
+        self.assertNotIn("battle complete", self.log)
+        with self.assertRaises(ValueError), runtime.one_time_gate(self.spring):
+            self.fail()
+        for source, count in (("gate", 1), ("direct", 2)):
+            self.job.update(source=source, count=count)
+            with runtime.one_time_gate(self.winter), self.assertRaises(ValueError):
+                self.battle()
+
+    def test_unconfirmed_return_never_retries(self):
+        with (
+            patch.object(runtime, "_gate_rows", return_value=(self.spring,)),
+            runtime.one_time_gate(self.spring),
+            self.assertRaisesRegex(RuntimeError, "settlement unverified"),
+        ):
+            self.battle()  # no fresh video frame
+        self.assertEqual(self.job["wins"], 1)
+        self.assertEqual(self.job["settlement"], "pending")
+        self.assertFalse(self.job["rewards_verified"])
+        self.assertNotIn("battle complete", self.log)
+        self.tasker.post_task.assert_called_once()
+
+    def test_verified_return_keeps_rewards_unconfirmed(self):
+        self.sleep.side_effect = lambda _: setattr(self.video, "seq", self.video.seq + 1)
+        with (
+            patch.object(runtime, "_gate_rows", side_effect=[(self.spring,), (), ()]),
+            patch.object(runtime.tc_run, "diff", return_value=0),
+            runtime.one_time_gate(self.spring),
+        ):
+            self.battle()
+        self.assertEqual(self.log.count("battle complete"), 1)
+        self.assertEqual(self.job["wins"], 1)
+        self.assertFalse(self.job["rewards_verified"])
+        self.tasker.post_task.assert_called_once()
+
+    @unittest.skipUnless(
+        os.getenv("FGO_GATE_REPLAY"), "optional local Gate screenshots"
+    )
+    def test_gate_archive(self):
+        import numpy as np
+        from tc_ocr import lines
+
+        folder = Path(os.environ["FGO_GATE_REPLAY"])
+
+        def frames(node):
+            paths = sorted(folder.glob(f"2026.12.29-23.*_{node}.png"))
+            self.assertEqual(len(paths), 3)
+            return [
+                cv2.resize(
+                    cv2.imdecode(np.fromfile(p, np.uint8), 1),
+                    (960, 540),
+                    interpolation=cv2.INTER_AREA,
+                )
+                for p in paths
+            ]
+
+        first = frames(self.failed.name)
+        second = frames(self.outer.name)
+        trial = "示例体验关卡"
+        # Trial has no archived before-frame. Simulate just that screen's OCR.
+        before = first[0].copy()
+
+        def read(frame):
+            if frame is before:
+                return [
+                    (81, 31, "关闭"),
+                    (854, 23, "迦勒底之门"),
+                    (890, 492, "菜单"),
+                    (662, 108, trial),
+                    (662, 249, self.winter),
+                    (662, 390, self.spring),
+                ]
+            return lines(frame)
+
+        self.enterContext(patch("tc_ocr.lines", read))
+
+        self.sleep.side_effect = lambda _: setattr(self.video, "seq", self.video.seq + 1)
+        self.cap.side_effect = lambda: next(feed)
+        for i, target in enumerate([trial, self.winter, self.spring]):
+            self.log.clear()
+            self.job = dict(count=1, source="direct", wins=0)
+            feed = iter([first[i - 1] if i else before, None, first[i], second[i]])
+            with runtime.one_time_gate(target):
+                self.battle()
+            self.assertEqual(self.log.count("battle complete"), 1)
+            self.assertEqual(self.job["settlement"], "gate_return")
+            self.assertFalse(self.job["rewards_verified"])
+            self.assertEqual(self.job["wins"], 1)
+        self.assertEqual(self.tasker.post_task.call_count, 3)
+        for a, b in ((first[0], second[0]), (first[1], second[2])):
+            feed = iter([a, b])
+            self.assertIsNone(runtime._gate_return((self.spring,)))
+        self.assertIsNone(runtime._gate_rows(cv2.imread(str(ROOT / "tc-drop.png"))))
+        overlay = first[2].copy()
+        overlay[160:420, 180:780] = (100, 70, 40)
+        self.assertIsNone(runtime._gate_rows(overlay))
+        wrong = first[2].copy()
+        wrong[:66, 720:] = 0
+        self.assertIsNone(runtime._gate_rows(wrong))
+
+
 class MissingReference(unittest.TestCase):
     def test_no_device_without_defeat_guard(self):
         with (
@@ -289,6 +458,22 @@ class AndroidReplay(unittest.TestCase):
             device.guard.assert_not_called()
             device.video.ctrl.sendall.assert_not_called()
             self.monitor.popup = False
+
+    def test_gate_failure_callback(self):
+        type(self).fixture = cv2.resize(self.monitor.defeat, (1280, 720))
+        node = "结算-活动报酬返回地图"
+        with patch.object(native, "tc_run") as device:
+            self.assertTrue(self.c.post_screencap().wait().succeeded)
+            override = {node: {"recognition": {"type": "DirectHit"}, "timeout": 1000}}
+            self.assertFalse(self.t.post_task(node, override).wait().succeeded)
+            device.guard.assert_not_called()
+            device.video.ctrl.sendall.assert_not_called()
+        failure = self.monitor.failed_actions.pop()
+        self.assertEqual(failure.name, node)
+        detail = self.t.get_action_detail(failure.action_id)
+        self.assertEqual(detail.action, "ClickKey")
+        self.assertFalse(detail.success)
+        self.assertEqual(detail.raw_detail["keycode"], [111])
 
     def test_popup_callback_scope(self):
         type(self).fixture = cv2.resize(self.monitor.defeat, (1280, 720))

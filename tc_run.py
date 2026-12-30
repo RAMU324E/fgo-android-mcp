@@ -25,6 +25,7 @@ def guard(force=False):
     if video is None:
         video = Live()
     if force or time.monotonic() - last_guard > 1.7:
+        video.check_idle()
         s = adb("shell", "dumpsys", "window", "displays").decode(errors="replace")
         section = s.split("mDisplayId=" + str(video.display) + " ", 1)[1].split(
             "Display: mDisplayId="

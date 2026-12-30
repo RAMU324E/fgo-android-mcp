@@ -4,7 +4,7 @@
 
 **先读[安装和客户端配置](docs/sharing.md)及[验收范围](docs/acceptance.md)。** 本仓库只包含通用工具和示例预设；使用者需自行准备运行环境、设备配置和实机标定图。请把账号数据放在仓库之外。
 
-Windows / 国服 B 服 / 已登录 MaaFwVirtualDisplay（1280×720）。独立的本地 stdio MCP；不修改 APK，不重载 MaaFGO 项目。接口参照 [MaaFGO 2.0.68](https://github.com/xlxyvergil/MaaFgo/blob/v2.0.68/agent/maafgo_mcp.py)，不使用 MXU 配对协议。MaaFGO 的项目资源和脚本保留在本地运行目录，未复制到 Git。
+Windows / 国服 B 服 / 已登录 MaaFwVirtualDisplay（1280×720）。当前兼容检查基线为 Android MaaFGO 2.0.69、Windows 库 2.0.61。独立的本地 stdio MCP；不修改 APK，不重载 MaaFGO 项目。接口参照 [MaaFGO 2.0.68](https://github.com/xlxyvergil/MaaFgo/blob/v2.0.68/agent/maafgo_mcp.py)，不使用 MXU 配对协议。MaaFGO 的项目资源和脚本保留在本地运行目录，未复制到 Git。
 
 ## 快速入口
 

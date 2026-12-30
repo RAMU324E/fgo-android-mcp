@@ -25,7 +25,7 @@ test_chaldea_search test_chaldea_estimate test_chaldea_plans test_team_match
 console_templates console_tools engine finisher grails grand_chain jobs_api native navigate
 operations compatibility exp_sale test_exp_sale progression replay server settings setup_local share shop tc_farm
 tc_loop tc_ocr tc_run tc_stream test_account test_battle_bridge test_console
-test_community test_sharing worker
+test_community test_input_reservation test_sharing worker
 """.split()
 )
 PUBLIC = {name + ".py" for name in SOURCE} | {

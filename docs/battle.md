@@ -2,7 +2,7 @@
 
 幕间等单次 direct 作业可显式传 skip_story=True，允许原生任务跳过剧情和选择对话选项，默认关闭。仅支持 count=1。不会自动购买体力。弓闪三技能需通过幕间「天之理」升级为巴比伦宝库 EX；收藏家 EX 即使 10 级也没有自充。
 
-用 Android MaaFGO 2.0.68 的任务定义与资源、Windows MaaFramework 和虚拟屏控制器。单独的工作进程绑定一次，不和手机原生任务并行。无需重载手机项目。
+用 Android MaaFGO 的任务定义与资源（已核对 2.0.68、2.0.69）、Windows MaaFramework 和虚拟屏控制器。单独的工作进程绑定一次，不和手机原生任务并行。无需重载手机项目。
 
 1. list_battles(query, offset) 查本地作业，键来自 preset/（随仓库）、local/（FGO_DATA/recipes）、android/（已同步镜像的 config/Battle）、desktop/（FGO_MAA/config/Battle）。不接受 URL、任意路径、无明确助战的队伍。
 2. preview_battle(recipe="preset/grand_assassin.json", source="direct", formation="auto", count=1, equip=False) 预览。确认位置、已选关卡和资源后，用 start_run(plan_id, request_id)，get_run(run_id)，stop_run(run_id)。文件变更后必须重新预览。
@@ -11,6 +11,24 @@
 5. grand 在预览及执行时核对冠位助战标志与所有已填槽位的职阶。枪阶导航仅允许Ⅵ，改名的作业也适用。预览 np_order 使用从 1 开始的槽号，"any" 表示任意可用宝具。
 6. 默认 manual 校验现有队伍，**位置不符时会换位并保存**，不核对自有礼装和宝具等级。auto 可能解散重建当前队伍，即使 equip=False 也可能更换御主礼装。equip=True 时尝试编成普通礼装（缺满破会尝试普通版）。自有冠位礼装须事先在游戏设好。仅原生关闭冠位礼装弹窗节点可在虚拟屏聚焦 FGO 且通过画面检查时发送一次 Esc。
 7. 运行前将本机全灭续关三选项参考图放在 FGO_DATA/tc-defeat.png（960×540 或 1280×720，完整游戏画面）。缺图、无法解码、尺寸错误或选项区域空白会在启动控制器前阻止执行。禁止石头、补体、茶壶、随机兜底、梦火、满羁绊自动换人和失败撤退。识别失败查看最近场景，按剩余场数重新预览。wins 只记录原生 BattleResult 明确 victory；不表示领完掉落，批次完成还要求整个管线成功。全灭停在现场，不能用 StopTask 的成功状态推断通关。
+
+## 一次性关卡返回迦勒底之门（可选）
+
+仅供持有设备锁、已连接受保护视频流的本地调用方。在**选关前**用完整标题包住现有选关步骤和一次 `direct` 作业，同一 Python 上下文内有效。例：
+
+```python
+from battle_runtime import one_time_gate
+
+with one_time_gate("魔术礼装关卡·冬日便装"):
+    # 在此沿用调用方的选关步骤，进入已核对的助战页或队伍确认页
+    run_single_battle()  # 示例占位：调用方封装的单场 battle_runtime.run
+```
+
+该上下文只读核对门列表，不代选关。仅支持国服门列表顶部第一项、最多三条能完整识别的体验关卡或魔术礼装关卡。选关前标题或布局不匹配即中止。普通作业和 MCP 预览默认沿用原流程。
+
+若已明确胜利且同场「作战成功_结束战斗」成功，唯一失败链是「结算-活动报酬返回地图」的 ClickKey 111 和外层「原生自动战斗_多次入口」，则只读复核两个不同视频帧。两帧须稳定显示门标题、关闭、菜单、列表顶部与每日任务，排除已知遮罩，并且每日任务前的入口恰好少掉目标、其余顺序和名称不变。通过后记 `gate return; rewards unverified` 和一次 `battle complete`，不增加胜场，`rewards_verified=False`，不推断奖励种类或数量。证据不全时保留胜场、记录 `victory; settlement unverified` 并报错；应人工核对，勿据此重打。不额外发键、点击或重试。
+
+离线复测：将 `FGO_GATE_REPLAY` 指向含 12 月 29 日三对报错截图的本机 `on_error` 目录，按下文运行 `test_battle_bridge.py`。体验关仅出击前的 OCR 结果为模拟，两个礼装关用上一组实图作前态。截图不随包分发。
 
 ## 按关卡找共享队伍
 

@@ -8,7 +8,7 @@ import atexit
 import re
 import av
 import cv2
-from settings import ROOT, SERIAL
+from settings import ROOT, SERIAL, config
 
 ADB = ["adb", "-s", SERIAL]
 
@@ -32,9 +32,32 @@ def recv(s, n):
 
 
 class Live:
+    # Native controller callbacks and the status sampler share a single live device.
+    _reservation_lock = threading.Lock()
+
+    def check_idle(self):
+        """A local Android job can reserve input until a fresh controller takes over."""
+        marker = config.get("yield_lock")
+        if marker is None:
+            return
+        with self._reservation_lock:
+            self._probe_idle(marker)
+
+    def _probe_idle(self, marker):
+        if getattr(self, "_yielded", False):
+            raise RuntimeError("device reserved; start a new session after checking focus")
+        self._yielded = True
+        if not isinstance(marker, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+\.lock", marker):
+            raise ValueError("invalid yield_lock basename")
+        probe = f"cd /data/local/tmp && if [ -e {marker} ]; then echo busy; else echo idle; fi"
+        if ad("shell", probe) != "idle":
+            raise RuntimeError("device reserved or lock check unavailable; FGO paused")
+        self._yielded = False
+
     def __init__(self):
         if not SERIAL:
             raise ValueError("Missing FGO_SERIAL")
+        self.check_idle()
         self.seq = 0
         self.at = 0
         self.err = ""
@@ -126,6 +149,7 @@ class Live:
         return self.frame
 
     def click(self, x, y):
+        self.check_idle()
         self.get()
         for action in [0, 1]:
             self.ctrl.sendall(
@@ -147,6 +171,7 @@ class Live:
                 time.sleep(0.046)
 
     def swipe(self, x, y, end, duration=0.43, endx=None):
+        self.check_idle()
         self.get()
         for j in range(19):
             action = 0 if j == 0 else 1 if j == 18 else 2

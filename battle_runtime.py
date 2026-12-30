@@ -1,5 +1,7 @@
-"""Worker-only adapter for the Android MaaFGO 2.0.68 native runtime."""
+"""Worker-only adapter for the mirrored Android MaaFGO native runtime."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from queue import SimpleQueue, Empty
 import time
 
@@ -7,6 +9,93 @@ import cv2
 import native
 import tc_run
 from settings import ROOT
+
+
+_gate_expected = ContextVar("gate_expected", default=None)
+
+
+def _gate_rows(frame, *, before=False):
+    """Read the whole one-off prefix above Daily at the top of the CN Gate."""
+    from tc_ocr import lines
+
+    # Top scroll thumb, then the bright gaps between rows (obscured by modals).
+    if (
+        frame is None
+        or frame.shape != (540, 960, 3)
+        or frame[80:105, 937:948].mean() < 220
+        or any(frame[y : y + 6, 600:775].mean() < 225 for y in (208, 349))
+    ):
+        return None
+    labels = lines(frame)
+
+    def at(text, x, y):
+        return any(
+            s == text and abs(i - x) < 20 and abs(j - y) < 10 for i, j, s in labels
+        )
+
+    if not (at("关闭", 81, 31) and at("迦勒底之门", 854, 23) and at("菜单", 890, 492)):
+        return None
+    if any(
+        150 < x < 800
+        and 70 < y < 480
+        and any(
+            t in s
+            for t in ("报酬", "奖励", "获得物品", "关闭", "决定", "确定", "连续出击")
+        )
+        for x, y, s in labels
+    ):
+        return None
+    quests = [
+        (x, y, s)
+        for x, y, s in labels
+        if ("体验关卡" in s or s.startswith("魔术礼装关卡·"))
+    ]
+    rows = []
+    for offset in (0, 141, 282):
+        if at("每日任务", 753, 143 + offset):
+            return tuple(rows) if len(rows) == len(quests) else None
+        titles = [
+            s for x, y, s in quests if 580 < x < 805 and abs(y - 108 - offset) < 10
+        ]
+        if len(titles) != 1 or titles[0] in rows:
+            return None
+        rows.append(titles[0])
+    # With three visible one-offs Daily is below the fold until one is cleared.
+    return tuple(rows) if before and len(quests) == 3 else None
+
+
+@contextmanager
+def one_time_gate(target):
+    """Wrap selection of the named first Gate row and one direct run, in order."""
+    if tc_run.video is None:
+        raise ValueError("one-time Gate requires an existing guarded video session")
+    tc_run.guard(force=True)
+    rows = _gate_rows(tc_run.cap(), before=True)
+    if not rows or rows[0] != target:
+        raise ValueError("cannot verify first one-time Gate quest")
+    token = _gate_expected.set(rows[1:])
+    try:
+        yield
+    finally:
+        _gate_expected.reset(token)
+
+
+def _gate_return(expected):
+    tc_run.guard(force=True)
+    first = tc_run.cap()
+    seq = tc_run.video.seq
+    time.sleep(0.35)
+    tc_run.guard(force=True)
+    # Check before sampling: a frame arriving during resize cannot refresh an old sample.
+    if tc_run.video.seq <= seq:
+        return None
+    second = tc_run.cap()
+    if (
+        _gate_rows(first) == _gate_rows(second) == expected
+        and tc_run.diff(first, second, 480, 75, 440, 380) < 10
+    ):
+        return second
+    return None
 
 
 def _defeat_reference():
@@ -56,6 +145,8 @@ class Events:
         self.popup = False
         self.seen = 0
         self.victories = 0
+        self.settlement_task = None
+        self.failed_actions = []
         self.defeat = _defeat_reference()
 
     def can_input(self, frame):
@@ -175,7 +266,15 @@ class Events:
                         observer.formation = True
                         observer.messages.put(("node", "formation verified"))
                     if name in ("作战成功_结束战斗", "作战成功_结束战斗_继续"):
+                        if (
+                            name == "作战成功_结束战斗"
+                            and observer.victories == 1
+                            and not observer.failed_actions
+                        ):
+                            observer.settlement_task = detail.task_id
                         observer.messages.put(("node", "settlement next"))
+                elif noti_type == NotificationType.Failed:
+                    observer.failed_actions.append(detail)
 
         # One fresh Python process owns one run. Leave the mirrored Android files untouched.
         module.AutoBattleRuntime = GuardedRuntime
@@ -209,6 +308,25 @@ class Events:
                 f"only {self.job['wins']}/{self.job['count']} verified victories"
             )
 
+    def gate_exit_failed(self, tasker):
+        if self.settlement_task is None or len(self.failed_actions) != 2:
+            return False
+        failed, outer = self.failed_actions
+        if (
+            failed.name != "结算-活动报酬返回地图"
+            or failed.task_id != self.settlement_task
+            or outer.name != "原生自动战斗_多次入口"
+        ):
+            return False
+        action = tasker.get_action_detail(failed.action_id)
+        return (
+            action is not None
+            and not action.success
+            and action.name == failed.name
+            and action.action == "ClickKey"
+            and action.raw_detail.get("keycode") == [111]
+        )
+
 
 def guard_start(tasker, route):
     """Run only recognition nodes: do not enter an arbitrary activity from a popup."""
@@ -229,6 +347,11 @@ def guard_start(tasker, route):
 
 
 def run(job, emit, entry, ov, document):
+    expected = _gate_expected.get()
+    if expected is not None:
+        _gate_expected.set(None)
+        if job["source"] != "direct" or job["count"] != 1:
+            raise ValueError("one-time Gate requires one direct battle")
     events = Events(job)
     tasker, res, controller = native.setup(battle=True, events=events)
     validate_document(document, job["source"] == "formation")
@@ -256,8 +379,23 @@ def run(job, emit, entry, ov, document):
             events.halted = True
             tasker.post_stop().wait()
         events.drain(emit)
-    events.verify(op.succeeded)
+    if (
+        expected is not None
+        and not op.succeeded
+        and not events.halted
+        and events.seen == events.victories == job["wins"] == 1
+    ):
+        job.update(settlement="pending", rewards_verified=False)
+        frame = _gate_return(expected) if events.gate_exit_failed(tasker) else None
+        if frame is None:
+            emit("victory; settlement unverified")
+            raise RuntimeError("Maa task failed; victory; settlement unverified")
+        job["settlement"] = "gate_return"
+        emit("gate return; rewards unverified", frame)
+    else:
+        events.verify(op.succeeded)
+        frame = tc_run.cap()
     emit(
         "party ready" if job["source"] == "formation" else "battle complete",
-        tc_run.cap(),
+        frame,
     )

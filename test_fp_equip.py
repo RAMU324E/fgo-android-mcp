@@ -119,6 +119,24 @@ class EquipmentTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "累计经验"):
                 v.check_preview(self.ui, None, self.t, [ball])
 
+    def test_limit_break_confirmation_reads_cost_not_wallet(self):
+        words = {
+            (365, 102): "概念礼装强化", (478, 510): "是否进行强化合成？",
+            (802, 564): "决定", (360, 451): "包含限界突破状态的素材！",
+            (385, 371): "持有量子：", (645, 371): "12,345",
+            (385, 339): "强化所需的量子：", (645, 339): "4,788",
+        }
+        self.ui.text.side_effect = lambda f, x, y, *_: words[x, y]
+        v.confirm(self.ui, None, 4788, limit_broken=True)
+        for broken in (True, False):
+            with self.assertRaises(ValueError):
+                v.confirm(self.ui, None, 12345, limit_broken=broken)
+        words[360, 451] = "未知提示"
+        with self.assertRaises(ValueError):
+            v.confirm(self.ui, None, 4788, limit_broken=True)
+        words[385, 371] = "强化所需的量子："
+        v.confirm(self.ui, None, 12345)
+
     def test_preview_does_not_mix_frames(self):
         with patch.object(
             v, "_read_current", side_effect=[ValueError("stale"), self.t]

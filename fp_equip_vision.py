@@ -245,12 +245,25 @@ def check_preview(ui, f, base, food):
     return basic, carried, qp
 
 
-def confirm(ui, f, qp):
+def confirm(ui, f, qp, *, limit_broken=False):
     require(
         ui.text(f, 365, 102, 803, 149) == "概念礼装强化"
         and "强化合成" in ui.text(f, 478, 510, 820, 560)
-        and "量子" in ui.text(f, 385, 371, 640, 415)
-        and ui.text(f, 802, 564, 886, 621) == "决定"
-        and quantity(ui.text(f, 645, 371, 861, 412)) == qp,
+        and ui.text(f, 802, 564, 886, 621) == "决定",
+        "礼装确认弹窗或 QP 费用不符",
+    )
+    # With a limit-broken ball the normal cost row shows the wallet instead.
+    if limit_broken:
+        require(
+            ui.text(f, 360, 451, 900, 510).rstrip("!！") == "包含限界突破状态的素材"
+            and "持有量子" in ui.text(f, 385, 371, 640, 415),
+            "未确认本轮丸子的限界突破提示",
+        )
+        y = 339
+    else:
+        y = 371
+    require(
+        "强化所需" in ui.text(f, 385, y, 640, y + 44)
+        and quantity(ui.text(f, 645, y, 861, y + 41)) == qp,
         "礼装确认弹窗或 QP 费用不符",
     )

@@ -284,7 +284,7 @@ class _Batch:
         ui.click(1136, 674, 0.87)
         if ball:
             _warning(ui, choices[0][2])
-        v.confirm(ui, ui.frame(), qp)
+        v.confirm(ui, ui.frame(), qp, limit_broken=bool(ball and ball["cap"] > 10))
         ui.intent(
             "ball" if making else "feed",
             count=len(food),

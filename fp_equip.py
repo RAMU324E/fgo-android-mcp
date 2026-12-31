@@ -82,12 +82,12 @@ def _art(f, x, y):
     return f[y - 55 : y - 24, x - 66 : x + 66].copy()
 
 
-def _detail(ui, x, y, material, target=None):
+def _detail(ui, x, y, material, target=None, *, eligible=None):
     f = ui.frame()
     v.list_count(ui, f, material)
     art = _art(f, x, y)
     ui.slide(x, y, y, 1.5, 0.67)
-    card = v.detail(ui, ui.frame(), target)
+    card = v.detail(ui, ui.frame(), target, eligible=eligible)
     ui.tap(29, 31, 0.85)
     g = ui.frame()
     v.list_count(ui, g, material)
@@ -193,8 +193,8 @@ class _Batch:
                 if len(known) == 1:
                     card = known[0]
                 else:
-                    card = _detail(ui, x, y, material)
-                    if card["locked"] or card["marked"]:
+                    card = _detail(ui, x, y, material, eligible=self.allow)
+                    if card is None or card["locked"] or card["marked"]:
                         continue
                     require((card["level"], card["cap"]) == lv, "列表和详情等级不一致")
                     if not ball:

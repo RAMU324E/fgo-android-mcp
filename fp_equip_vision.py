@@ -144,7 +144,7 @@ def _read_current(ui, f, name, *, preview=False):
     return dict(level=level, cap=cap, to_next=left)
 
 
-def detail(ui, f, target=None):
+def detail(ui, f, target=None, *, eligible=None):
     """Read a long-pressed card. A name without a positive lock state is insufficient."""
     rows = ui.read(f)
     require(
@@ -159,6 +159,12 @@ def detail(ui, f, target=None):
     if not ids and target and target["name"].replace(" ", "") in titles:
         require(target["id"] in catalog(), "Maa 图鉴缺目标礼装")
         ids = [target["id"]]
+    # New CN cards may be absent from the local catalog. Only a candidate
+    # scan can skip a card; never narrow ambiguous IDs using the allowlist.
+    if target is None and eligible is not None and (
+        len(ids) != 1 or ids[0] not in eligible
+    ):
+        return None
     require(len(ids) == 1, "礼装详情名称不唯一")
     lv = pair(ui.text(f, 760, 240, 905, 300))
     require(lv is not None, "详情等级不明")

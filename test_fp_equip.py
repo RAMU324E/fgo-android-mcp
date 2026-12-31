@@ -62,6 +62,22 @@ class EquipmentTests(unittest.TestCase):
             card = v.detail(self.ui, MagicMock(), dict(self.t, name="本地名称"))
             self.assertTrue(card["locked"] and equip._same(card, self.t))
 
+    def test_unknown_or_ambiguous_fodder_is_skipped_only_on_detail_page(self):
+        rows = [(29, 31, "关闭"), (840, 60, "概念礼装"), (800, 24, "新卡")]
+        self.ui.read.return_value = rows
+        db = {}
+        with patch.object(v, "catalog", return_value=db):
+            for key in (self.other, self.first):
+                self.assertIsNone(v.detail(self.ui, None, eligible={self.first}))
+                db[key] = dict(name="新卡", rarity=1)
+            self.assertIsNone(v.detail(self.ui, None, eligible={self.first}))
+            with self.assertRaisesRegex(ValueError, "详情名称"):
+                v.detail(self.ui, None, self.t, eligible={self.first})
+            self.ui.read.return_value = rows[1:]
+            with self.assertRaisesRegex(ValueError, "未进入"):
+                v.detail(self.ui, None, eligible={self.first})
+        self.ui.text.assert_not_called()
+
     def test_build_uses_same_card_first_and_preserves_headroom(self):
         base = card(self.first)
         choices = [slot(card(self.other))] * 10

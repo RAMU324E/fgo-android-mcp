@@ -91,6 +91,7 @@ def get_context() -> dict:
             "maintenance",
             "battle",
             "grails",
+            "fp_craft",
         ],
         "limits": {"caster": 7, "native": 99, "formation": 1},
         "quartz": 0,
@@ -196,7 +197,11 @@ def start_run(plan_id: str, request_id: str) -> dict:
             starts=0,
             updated=time.time(),
         )
-        (ROOT / "tc.stop").unlink(missing_ok=True)
+        if p["mode"] == "fp_craft":
+            if (ROOT / "tc.stop").exists():
+                raise ValueError("tc.stop 已设，禁止启动")
+        else:
+            (ROOT / "tc.stop").unlink(missing_ok=True)
         (JOBS / "latest.jpg").unlink(missing_ok=True)
         commit(key(rid), j)
         (JOBS / "active").write_text(rid)
@@ -377,13 +382,14 @@ for tool in (inspect_task, inventory, budget):
 
 
 def install_extensions():
+    import fp_tools
     import console_tools
     import account_tools
     import battle_bridge
     import chaldea_plans
     import progression
 
-    for extension in (console_tools, account_tools, battle_bridge, progression, chaldea_plans):
+    for extension in (console_tools, account_tools, battle_bridge, progression, chaldea_plans, fp_tools):
         extension.register(mcp)
 
 

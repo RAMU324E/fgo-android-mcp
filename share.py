@@ -23,6 +23,8 @@ battle_bridge battle_runtime board catalog check_mcp community console_data cons
 chaldea_search chaldea_estimate chaldea_native chaldea_plans team_match
 test_chaldea_search test_chaldea_estimate test_chaldea_plans test_team_match
 console_templates console_tools engine finisher grails grand_chain jobs_api native navigate
+fp_craft fp_draw fp_equip fp_equip_vision fp_ledger fp_plan fp_servant_vision fp_servants fp_tools fp_ui
+test_fp_craft test_fp_draw test_fp_equip test_fp_servants
 operations compatibility exp_sale test_exp_sale progression replay server settings setup_local share shop tc_farm
 tc_loop tc_ocr tc_run tc_stream test_account test_battle_bridge test_console
 test_community test_input_reservation test_sharing worker
@@ -38,6 +40,7 @@ PUBLIC = {name + ".py" for name in SOURCE} | {
     "docs/console.md",
     "docs/sharing.md",
     "docs/maintenance.md",
+    "docs/fp_craft.md",
 }
 OPTIONAL = {
     "LICENSE",

@@ -9,6 +9,7 @@ from settings import JOBS
 def preview(payload):
     if payload.get("mode") not in (
         "grails",
+        "fp_craft",
         "battle",
         "resources",
         "maintenance",

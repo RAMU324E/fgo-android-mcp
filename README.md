@@ -8,6 +8,8 @@ Windows / 国服 B 服 / 已登录 MaaFwVirtualDisplay（1280×720）。当前�
 
 ## 快速入口
 
+- [友情点与礼装强化（实验）](docs/fp_craft.md)：preview_fp_craft 估算经验并限制抽数，fp_checkpoint 查断点，preview_fp_resume 恢复。默认仅预检，补宝和变还默认关闭。需要外部八列全量礼装快照。
+
 [仅在项目加载与升级检查](docs/maintenance.md) · 只读检查：python -X utf8 -B compatibility.py --device。
 
 见 [逐项验收表](docs/acceptance.md)，区分实机跑过、离线验证和需要接管的功能。

@@ -44,7 +44,11 @@ def main():
     job.update(status="running", pid=os.getpid())
     emit("connecting")
     try:
-        if job["mode"] == "grails":
+        if job["mode"] == "fp_craft":
+            from fp_craft import execute as craft
+
+            craft(job, emit)
+        elif job["mode"] == "grails":
             from grails import execute as grow
 
             grow(job, emit)

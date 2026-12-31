@@ -78,6 +78,23 @@ class EquipmentTests(unittest.TestCase):
                 v.detail(self.ui, None, eligible={self.first})
         self.ui.text.assert_not_called()
 
+    def test_ball_detail_needs_matching_level_when_wide_crop_fails(self):
+        from unittest.mock import MagicMock
+
+        rows = [(29, 31, "关闭"), (905, 56, "概念礼装"), (898, 23, "底卡")]
+        self.ui.read.return_value = rows + [(628, 204, "17/50")]
+        self.ui.text.side_effect = ["17150", "17/30", "17150", "17/50"]
+        with (
+            patch.object(v, "catalog", return_value={self.first: dict(name="底卡", rarity=1)}),
+            patch.object(v, "template"),
+            patch.object(v, "score", side_effect=[0.1, 0.95, 0.1]),
+        ):
+            with self.assertRaisesRegex(ValueError, "详情等级"):
+                v.detail(self.ui, MagicMock(), eligible={self.first})
+            result = v.detail(self.ui, MagicMock(), eligible={self.first})
+            self.assertEqual((result["level"], result["cap"]), (17, 50))
+            self.assertFalse(result["locked"])
+
     def test_build_uses_same_card_first_and_preserves_headroom(self):
         base = card(self.first)
         choices = [slot(card(self.other))] * 10

@@ -167,6 +167,13 @@ def detail(ui, f, target=None, *, eligible=None):
         return None
     require(len(ids) == 1, "礼装详情名称不唯一")
     lv = pair(ui.text(f, 760, 240, 905, 300))
+    if lv is None:
+        # A moving background can obscure the slash in the wide crop.
+        # Require the tighter crop and the full-page reading to agree.
+        narrow = pair(ui.text(f, 780, 250, 910, 300))
+        labels = [pair(s) for x, y, s in rows if 580 < x < 675 and 188 < y < 220]
+        if narrow and labels == [narrow]:
+            lv = narrow
     require(lv is not None, "详情等级不明")
     a, b = (
         score(f[115:230, :95], template("友情召唤/详情" + state + "锁定.png"))

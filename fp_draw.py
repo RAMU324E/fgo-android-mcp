@@ -125,12 +125,16 @@ def _result(rows):
     )
 
 
+class _UnreadableCounts(ValueError):
+    pass
+
+
 def _counts(rows, limits):
     after = {}
     for key, center in zip(KEYS, (267, 548, 870)):
         values = [s for x, y, s in rows if abs(x - center) < 35 and 74 <= y <= 96]
         if len(values) != 1 or not re.fullmatch(r"\d+/\d+", values[0]):
-            raise ValueError("召唤结果缺少完整三栏占格")
+            raise _UnreadableCounts("召唤结果缺少完整三栏占格")
         used, limit = map(int, values[0].split("/"))
         if limit != limits[key] or used > limit:
             raise ValueError("召唤后仓库上限与开始时不一致")
@@ -276,16 +280,26 @@ def draw(ui, *, batch: int, count: int, reserve: int, before: dict) -> int:
         frame = ui.frame()
         rows = ui.read(frame)
         if on_result:
-            if not (
-                _result(rows)
-                and _counts(rows, limits) == used
-                and _has(rows, 572, 508, f"继续进行{batch}次召唤")
-            ):
+            # Only retry a missing label, never a changed count or an input.
+            for attempt in range(3):
+                if attempt:
+                    ui.wait(0.3)
+                    frame = ui.frame()
+                    rows = ui.read(frame)
+                if not _result(rows) or not _has(rows, 572, 508, f"继续进行{batch}次召唤"):
+                    raise ValueError("友抽结果页与上次结算不一致")
+                try:
+                    observed = _counts(rows, limits)
+                    break
+                except _UnreadableCounts:
+                    if attempt == 2:
+                        raise
+            if observed != used or _balance(ui, frame, rows) != fp:
                 raise ValueError("友抽结果页与上次结算不一致")
             n, cost, x = batch, batch * 200, 572
         else:
             n, cost, x = _pool(rows, batch)
-        fp = _balance(ui, frame, rows)
+            fp = _balance(ui, frame, rows)
         if not on_result and not total and n == 100 and fp - cost < reserve:
             # Use the already verified pool rather than leaving and navigating back.
             batch, count = 10, 1

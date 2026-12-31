@@ -160,6 +160,33 @@ class Replay:
 
 
 class DrawTests(unittest.TestCase):
+    def test_continue_retries_only_an_unreadable_capacity(self):
+        for glitch in ("once", "persistent", "changed"):
+            class Glitch(Replay):
+                glitches = 0
+
+                def read(self, frame=None):
+                    rows = super().read(frame)
+                    if self.mode == "result" and len(self.events) == 2:
+                        self.glitches += 1
+                        if glitch == "changed":
+                            rows[3] = (268, 85, "31/500")
+                        elif glitch == "persistent" or self.glitches == 1:
+                            rows.pop(3)
+                    return rows
+
+            ui = Glitch()
+            if glitch == "once":
+                self.assertEqual(ui.run(), 200)
+                self.assertEqual(ui.glitches, 2)
+                self.assertEqual(ui.buttons.count((627, 426)), 2)
+            else:
+                with self.assertRaises(ValueError):
+                    ui.run()
+                self.assertEqual(ui.glitches, 3 if glitch == "persistent" else 1)
+                self.assertNotIn((572, 508), ui.buttons)
+                self.assertEqual(ui.buttons.count((627, 426)), 1)
+
     def test_balance_read_only(self):
         for free in (True, False):
             ui = Replay(free)

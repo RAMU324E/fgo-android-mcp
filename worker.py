@@ -1,6 +1,7 @@
 from engine import execute, commit
 from settings import ROOT, JOBS
 import os
+import subprocess
 import sys
 import json
 import time
@@ -113,8 +114,12 @@ def main():
         )
         traceback.print_exc()
     finally:
-        if tc_run.video:
-            tc_run.video.close()
+        try:
+            if tc_run.video:
+                tc_run.video.close()
+        except (OSError, subprocess.SubprocessError) as exc:
+            # An already removed ADB forward must not hide the job outcome.
+            print("stream cleanup:", type(exc).__name__, flush=True)
         emit(job["scene"])
         try:
             import progression

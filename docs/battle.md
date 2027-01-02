@@ -2,7 +2,9 @@
 
 幕间等单次 direct 作业可显式传 skip_story=True，允许原生任务跳过剧情和选择对话选项，默认关闭。仅支持 count=1。不会自动购买体力。弓闪三技能需通过幕间「天之理」升级为巴比伦宝库 EX；收藏家 EX 即使 10 级也没有自充。
 
-用 Android MaaFGO 的任务定义与资源（已核对 2.0.68、2.0.69）、Windows MaaFramework 和虚拟屏控制器。单独的工作进程绑定一次，不和手机原生任务并行。无需重载手机项目。
+用 Android MaaFGO 的任务定义与资源（已核对 2.0.68、2.0.69、2.0.70）、Windows MaaFramework 和虚拟屏控制器。单独的工作进程绑定一次，不和手机原生任务并行。无需重载手机项目。
+
+手动编队多场连续出击时，游戏可能在自动进战前短暂显示「开始任务」。进入编队处理后等 1.2 秒再核对：战斗主界面出现则交回战斗流程，仍有开始按钮才执行核队；加载中继续等，最多 30 秒。该分支用两次误停的进场画面和正常编队页做过离线回放。
 
 1. list_battles(query, offset) 查本地作业，键来自 preset/（随仓库）、local/（FGO_DATA/recipes）、android/（已同步镜像的 config/Battle）、desktop/（FGO_MAA/config/Battle）。不接受 URL、任意路径、无明确助战的队伍。
 2. preview_battle(recipe="preset/grand_assassin.json", source="direct", formation="auto", count=1, equip=False) 预览。确认位置、已选关卡和资源后，用 start_run(plan_id, request_id)，get_run(run_id)，stop_run(run_id)。文件变更后必须重新预览。

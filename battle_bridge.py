@@ -287,6 +287,17 @@ def compile_battle(job, source_file, catalog=None):
         ("吃苹果", "none"),
     ]:
         case(name, value)
+    if count > 1 and formation == "manual":
+        # Continuous sorties can flash the start button while auto-entering battle.
+        # Recheck on a fresh frame before committing to the manual formation action.
+        ov["进本-编队处理"].update(
+            post_delay=1200,
+            timeout=30000,
+            next=["进本-战斗主界面已出现", "执行手动编队检查"],
+        )
+        ov["执行手动编队检查"]["recognition"] = {
+            "type": "And", "param": {"all_of": ["进本-队伍确认"]}
+        }
     # v2.0.68 StopTask can report success. Defeat must never advance to retreat.
     for node in (
         "战斗失败",

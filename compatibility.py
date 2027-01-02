@@ -13,7 +13,7 @@ ANDROID = "com.aliothmoon.maafw.maafgo"
 MIRROR = ROOT / "maa68-runtime"
 PROJECT = f"/sdcard/Android/data/{ANDROID}/files/pi/"
 FILES = {
-    "interface.json": "1e7b7ec7c7749b88ed02a687814a4cc8891f30c12fb3cb1923c0c6404a804eb3",
+    "interface.json": "90b71b8f474c4d529c8d3f4b36dfe44fbef461ebed81c5204b5e8b6dc88d55ad",
     "resource/cn/image/CommandCards/_composition/np/106500/card_servant_np.png": "30b9426063f096dedcc2930b3447da41589ca62cd7fd01c1f37b94f152199103",
     "resource/base/pipeline/自动战斗_特殊技能.json": "521ece7980a171426ccf83e7816eb49d81fe2b55b284a1ee686a201c1bbbca77",
 }
@@ -59,7 +59,7 @@ def report(device=False):
     for path, expected in FILES.items():
         check("mirror " + path, expected, digest, MIRROR / path)
     if device:
-        for name, expected in [(GAME, "2.129.1"), (ANDROID, "2.0.69")]:
+        for name, expected in [(GAME, "2.129.1"), (ANDROID, "2.0.70")]:
             check(name, expected, package_version, name)
         for path, expected in FILES.items():
             check("phone " + path, expected, lambda p: shell("sha256sum", p).split()[0], PROJECT + path)

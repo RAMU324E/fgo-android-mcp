@@ -31,7 +31,7 @@ $env:FGO_MAA = [IO.Path]::GetFullPath((Join-Path $PWD '../MaaFgo'))
 ~~~
 
 - **只用数值工具、日程和面板**：先测试 `python -m unittest test_sharing`、`../fgo-env/Scripts/python.exe console_tools.py --brief`。完整主服务以 Windows 为目标。面板用法见 [console.md](console.md)。
-- **连接真实设备**：接收方自行安装 Android Platform Tools、[MaaFGO](https://github.com/xlxyvergil/MaaFgo/releases) Android 与 Windows 包，应用中启用虚拟屏并登录国服。当前验证组合为手机端 2.0.69 与 Windows 2.0.61 的库和模型。确认 `adb devices -l` 里目标设备为 device，设置本机的 `FGO_SERIAL`，再执行 `../fgo-env/Scripts/python.exe setup_local.py --sync`。这一步会连接手机并准备所需运行资源，不能代替标定，也不应与已有战斗并行。
+- **连接真实设备**：接收方自行安装 Android Platform Tools、[MaaFGO](https://github.com/xlxyvergil/MaaFgo/releases) Android 与 Windows 包，应用中启用虚拟屏并登录国服。当前验证组合为手机端 2.0.70 与 Windows 2.0.61 的库和模型。确认 `adb devices -l` 里目标设备为 device，设置本机的 `FGO_SERIAL`，再执行 `../fgo-env/Scripts/python.exe setup_local.py --sync`。这一步会连接手机并准备所需运行资源，不能代替标定，也不应与已有战斗并行。
 - **设备配置**：可将本机设置保存在 `FGO_DATA/fgo-local.json`，结构如 `{"maa":"本机 MaaFGO 安装目录","serial":"本机设备序列号"}`。此处是占位说明，不要照抄。环境变量优先。通过 GUI 启动的客户端不一定继承终端环境，下节可指定本机私有参数。不要把本机设置文件放入公开包。
 - **参考图**：需要对应任务的 `tc-*.png`，通用战斗必须有本机全灭选项参考图 `tc-defeat.png`。参考图来自同一使用者自己的授权设备和界面，新用户应自行标定。缺少材料时先运行下面的 `check` 查看清单，不要用空白图占位。独立采集时按完整 16:9 游戏画面保存为 960×540 或 1280×720 PNG，避开系统 UI 和转场。检测全灭弹窗不需要人为失败；已有同版合规参考图即可。已登录设备也不能跳过关卡、编队和余额核对。
 - **账号与数据**：已完成的道具扫描、从者礼装扫描由本机生成，见 [account.md](account.md)。本机自定义作业单独放 `FGO_DATA/recipes`；仓库内的寻常预设是示例，不保证适合别的账号。不可直接将旧机的任务状态、工作进程 PID 或未消费的预览文件复制到运行机。

@@ -32,7 +32,7 @@ Windows / 国服 B 服 / 已登录 MaaFwVirtualDisplay（1280×720）。当前�
 
 - 查现场：game_state(ocr=true)。运行中返回上一次场景切换，不抢控制权。故障才用 game_peek(x,y,width,height)；以 960×540 计，区域不超过 20 万像素，JPEG 不超过 30 KiB。
 - 导航：open_menu 打开终端、强化、编队、商店、个人空间之一；无原始触控接口。preview_resources 预览绿方块风暴罐（pods，数量 1～9）或冠位盘剩余路线（caster_board、assassin_board、archer_board 各 7 个，lancer_board 4 个；先备好该职阶私有标定，数量指还要开的节点数）。术/杀/弓按 400 结晶、枪按 180 结晶留 20 验证，不接受余额不符。七节点顺序：技、迅、力、额外攻击、御主技能、每回合获得宝具值、强化解除耐性。按实际确认框核对成本与余额。
-- 查资料：inspect_task 按名称搜索手机的任务、选项和可选值；inventory 查 materials / servants / equips，结果带时间。budget 优先使用最近一次完整扫描与预留线，缺失不估算，无扫描时才回退 本地兼容格式的人工清单，**不是实时库存**。
+- 查资料：inspect_task 按名称搜索手机的任务、选项和可选值；inventory 查 materials / servants / equips。budget 按最近一次完整扫描与预留线核算，缺失不估算。首次扫描无需人工清单；仅在无扫描时读取兼容的旧清单，日期未知（as_of 为 null）。**不是实时库存**。
 - 战斗：从术阶钻研列表、已核实的术阶助战页开始。preview_run(mode="climb",max_runs=1,gold_limit=0) 推进首通；repeat7 重刷术Ⅶ；turn 仅接当前首回合。仅适用于自有黑杯梣、助战 120 五宝黑杯梣、冠位术呆、极地服，第四位梅林。使用 1228_caster.json 及 MaaFGO 作业转换器；本地处理补刀、结算和连续出击。其他职阶需要独立模板与验证，不套用此作业。金果按批限额；禁止圣晶石。
 - 执行：先 preview_run 或 preview_maintenance，检查计划后用 start_run(plan_id,request_id)；同一请求重试使用同一 request_id。get_run(run_id) 查状态，stop_run(run_id) 请求停机。也可在数据目录创建 tc.stop，下一次输入前停止。每次只允许一个工作进程。blocked 时核实现场，按尚未完成的数量另建计划。术阶旧循环按掉落计胜；通用原生战斗只在 BattleResult 明确胜利时计胜，仍需另验结算。
 - 维护：preview_maintenance(action,targets,name)。inventory 传 []，从终端按原生默认扫描从者与四五星礼装；equips_all 传 []，只取消礼装的星级限制，不增加模板，低星页可能触发识别失败。不要用未完成扫描覆盖有效库；materials 传 []，从「持有道具一览」顶部扫描，scan_results 分页查值。扫描至连续两次滚动不动，重复冲突不写入有效数据。OCR 仍可能有漏项、错字，不能以漏项推断库存为零。

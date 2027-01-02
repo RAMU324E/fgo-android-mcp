@@ -78,7 +78,9 @@ def compile_job(action, targets):
     return ("自动强化从者追加技能" if extra else "自动强化从者技能"), ov
 
 
-def items(a):
+def items(a, *, names=(), review=None):
+    from difflib import get_close_matches
+
     data = lines(a)
     if not any("持有道具一览" in s for x, y, s in data if y < 60):
         raise ValueError("open owned items list")
@@ -90,35 +92,50 @@ def items(a):
         if not m or not m[1].strip(","):
             continue
         start = (211 if x < 480 else 545) + offset
-        label = word(a[y - 69 : y - 36, start : start + 207])
-        if len(label) >= 2 and "所持" not in label:
-            yield label, int(m[1].replace(",", ""))
+        strip = a[y - 71 : y - 34, start : start + 207]
+        label = word(strip[2:-2])
+        if len(label) < 2 or "所持" in label:
+            continue
+        if review is not None and label not in names:
+            matches = get_close_matches(label, names, n=1, cutoff=0.74)
+            if matches:
+                # Similarity triggers OCR only. Both crops must read the exact name.
+                candidate = matches[0]
+                if word(strip[4:-4]) != candidate or word(strip) != candidate:
+                    review.add(label)
+                    continue
+                label = candidate
+        yield label, int(m[1].replace(",", ""))
 
 
 def collect(job, emit):
     import tc_run as dev
     from engine import wait, commit
-    from catalog import materials
-    from difflib import get_close_matches
+    from account_growth import atlas
 
-    names = materials()
+    # Scanning must also work before the first inventory exists.
+    names = {
+        name
+        for servant in atlas()["servants"].values()
+        for field in ("asc", "skill", "append")
+        for cost in servant[field].values()
+        for name in cost
+    }
     found = {}
     conflicts = set()
     last = None
     stable = 0
     for i in range(65):
         a = dev.cap()
-        page = dict(items(a))
-        if i == 0 and not any(k.startswith("圣晶石") for k in page):
-            raise ValueError("start at the top")
-        for k, v in page.items():
-            if k not in names and get_close_matches(k, names, n=1, cutoff=0.74):
-                conflicts.add(k)
-                continue
+        page = {}
+        for k, v in items(a, names=names, review=conflicts):
+            page[k] = v
             if k in found and found[k] != v:
                 conflicts.add(k)
             else:
                 found[k] = v
+        if i == 0 and not any(k.startswith("圣晶石") for k in page):
+            raise ValueError("start at the top")
         stable = (
             stable + 1
             if last

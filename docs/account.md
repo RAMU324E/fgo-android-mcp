@@ -12,7 +12,9 @@
 
 列表与详情都按指定的 copy 读取核实字段。未来日期、未完成或损坏的扫描不会覆盖历史。材料扫描的 review 表示识别冲突，旧的手工值不能再用于养成预算；重新确认后可用 account_record 补录。未曾出现在扫描中的手工项目（如 QP）不会仅因漏扫失效。
 
-inventory 按扫描内容中的时间选择从者和礼装记录。材料 inventory 和 budget 读取完整扫描，排除 review；无扫描时才使用旧人工清单。budget 与 growth_plan 共用预留规则，但 budget 只核对该份库存快照，不读取 account_record 修正。
+素材扫描使用内置 Atlas 数据核对养成素材名称，不需要预先建立库存文档。疑似错字会换两个裁切范围复读，只有两次均精确读出同一候选名才采用。无法确认的近似名称和数量冲突进入 review。Atlas 不提供账号持有量。
+
+inventory 按扫描内容中的时间选择从者和礼装记录。材料 inventory 和 budget 读取完整扫描，排除 review；无扫描时才使用旧格式人工清单（as_of 为 null，表示日期未知）。两者都不可用时，请先扫描。budget 与 growth_plan 共用预留规则，但 budget 只核对该份库存快照，不读取 account_record 修正。
 
 ## 养成预演
 

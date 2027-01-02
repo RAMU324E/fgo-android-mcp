@@ -43,9 +43,12 @@ def inspect_task(query: str = "", offset: int = 0) -> dict:
 
 
 def materials():
-    text = (MAA.parent / "FGO素材库存档案.md").read_text(encoding="utf-8-sig")
+    path = MAA.parent / "FGO素材库存档案.md"
+    if not path.is_file():
+        raise ValueError("no material inventory; run a materials scan first")
+    text = path.read_text(encoding="utf-8-sig")
     out = {}
-    for row in text.split("### 1. 铜素材")[1].splitlines():
+    for row in text.partition("### 1. 铜素材")[2].splitlines():
         if not row.startswith("|"):
             continue
         c = [
@@ -63,6 +66,8 @@ def materials():
                     + ("阶" if k in ("银棋", "金像") else "之")
                     + k
                 ] = int(v)
+    if not out:
+        raise ValueError("unrecognized manual inventory; run a materials scan first")
     return out
 
 
@@ -71,7 +76,7 @@ def snapshot():
     if scan.exists():
         stamp, rows, _ = read_scan(scan, "materials")
         return {k: json.loads(raw)["count"] for k, _, raw in rows}, stamp
-    return materials(), "2026-12-27 20:57"
+    return materials(), None
 
 
 def latest_roster_scan(kind):
